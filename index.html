@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Make Your Figma Design System AI-Ready — A Designer's Playbook</title>
+<style>
+  :root{
+    /* tokens for this page (meta, but on-brand for the topic) */
+    --ink:#16181d;
+    --ink-2:#3a3f4a;
+    --muted:#6b7280;
+    --line:#e7e7ea;
+    --line-2:#f0f0f2;
+    --bg:#ffffff;
+    --bg-soft:#faf9f8;
+    --bg-tint:#fbeef0;
+    --accent:#c8102e;        /* Visma-ish crimson */
+    --accent-700:#9d0c24;
+    --accent-tint:#fdf0f2;
+    --good:#1f7a4d;
+    --good-tint:#eef7f1;
+    --warn:#9a6a00;
+    --warn-tint:#fdf6e7;
+    --code-bg:#15171c;
+    --code-ink:#e9eaed;
+    --radius:10px;
+    --radius-sm:7px;
+    --maxw:880px;
+    --nav-w:280px;
+    --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);
+    line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* layout */
+  .wrap{display:flex;align-items:flex-start;max-width:1240px;margin:0 auto}
+  nav.toc{
+    position:sticky;top:0;height:100vh;width:var(--nav-w);flex:0 0 var(--nav-w);
+    overflow-y:auto;padding:28px 20px 60px;border-right:1px solid var(--line);
+    background:var(--bg-soft);
+  }
+  nav.toc .brand{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:4px}
+  nav.toc .brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:3px}
+  nav.toc ol{list-style:none;margin:18px 0 0;padding:0;counter-reset:s}
+  nav.toc a{display:block;color:var(--ink-2);font-size:13.5px;padding:5px 8px;border-radius:6px}
+  nav.toc a:hover{background:#fff;text-decoration:none;color:var(--ink)}
+  nav.toc a.sub{padding-left:20px;font-size:12.5px;color:var(--muted)}
+  nav.toc a.head{font-weight:700;color:var(--ink);margin-top:14px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  nav.toc a.active{background:#fff;color:var(--accent);font-weight:600;box-shadow:inset 2px 0 0 var(--accent)}
+
+  main{flex:1 1 auto;min-width:0;padding:0 48px;max-width:calc(var(--maxw) + 96px)}
+  .inner{max-width:var(--maxw);margin:0 auto;padding:48px 0 120px}
+
+  /* hero */
+  header.hero{padding:56px 0 36px;border-bottom:1px solid var(--line)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-tint);padding:5px 11px;border-radius:999px}
+  h1{font-size:40px;line-height:1.12;letter-spacing:-.02em;margin:18px 0 12px;font-weight:780}
+  .lede{font-size:18.5px;color:var(--ink-2);margin:0 0 22px;max-width:46em}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted)}
+  .meta-row span{background:var(--bg-soft);border:1px solid var(--line);padding:5px 11px;border-radius:999px}
+
+  /* sections */
+  section{padding-top:46px}
+  h2{font-size:27px;letter-spacing:-.02em;margin:0 0 6px;font-weight:740;scroll-margin-top:20px}
+  h2 .num{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:10px}
+  .part-tag{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  h3{font-size:19px;margin:30px 0 6px;font-weight:680;letter-spacing:-.01em;scroll-margin-top:20px}
+  h4{font-size:15px;margin:20px 0 4px;font-weight:680;color:var(--ink-2)}
+  p{margin:10px 0}
+  .section-intro{color:var(--ink-2);font-size:16.5px}
+  hr.soft{border:0;border-top:1px solid var(--line-2);margin:40px 0}
+
+  /* step blocks */
+  .step{position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin:20px 0;background:var(--bg)}
+  .step > h3:first-child{margin-top:0}
+  .step-no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;margin-right:10px;vertical-align:2px}
+
+  /* lists */
+  ul,ol{padding-left:22px;margin:10px 0}
+  li{margin:5px 0}
+  ul.tight li{margin:2px 0}
+  .lane-mark{font-weight:700;color:var(--accent)}
+
+  /* tables */
+  .table-scroll{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--bg-soft);font-weight:680;font-size:12.5px;letter-spacing:.01em;color:var(--ink-2)}
+  tbody tr:hover{background:var(--bg-soft)}
+  td code{white-space:nowrap}
+
+  /* code */
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:var(--radius-sm);padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;margin:14px 0}
+  pre .c{color:#8b93a3}      /* comment */
+  pre .k{color:#f0a0ad}      /* key/keyword */
+  pre .s{color:#9fd5a6}      /* string */
+  code{font-family:var(--mono);font-size:.86em;background:var(--line-2);padding:1.5px 6px;border-radius:5px;color:var(--accent-700)}
+  pre code{background:none;padding:0;color:inherit;font-size:13px}
+  .filename{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--bg-soft);border:1px solid var(--line);border-bottom:0;border-radius:var(--radius-sm) var(--radius-sm) 0 0;padding:6px 12px;display:inline-block;margin-bottom:-14px;margin-top:14px;position:relative;z-index:1}
+  .filename + pre{border-top-left-radius:0}
+
+  /* callouts */
+  .call{border-radius:var(--radius-sm);padding:14px 16px 14px 16px;margin:16px 0;font-size:14.5px;border:1px solid;line-height:1.55}
+  .call .lbl{font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:3px}
+  .call.tip{background:var(--accent-tint);border-color:#f3cdd4;color:#5a1420}
+  .call.tip .lbl{color:var(--accent-700)}
+  .call.good{background:var(--good-tint);border-color:#cfe7da;color:#194b34}
+  .call.good .lbl{color:var(--good)}
+  .call.warn{background:var(--warn-tint);border-color:#eedfb5;color:#5e4400}
+  .call.warn .lbl{color:var(--warn)}
+  .call.note{background:var(--bg-soft);border-color:var(--line);color:var(--ink-2)}
+  .call.note .lbl{color:var(--muted)}
+
+  /* principle cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;background:var(--bg-soft)}
+  .card h4{margin:0 0 4px;font-size:15px;color:var(--ink)}
+  .card p{margin:0;font-size:14px;color:var(--ink-2)}
+  .card .src{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+
+  /* the 3 files diagram */
+  .files3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+  .file-box{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:#fff}
+  .file-box .fn{font-family:var(--mono);font-size:12.5px;color:var(--accent-700);font-weight:600}
+  .file-box .fd{font-size:13px;color:var(--ink-2);margin-top:5px}
+
+  /* tier badges */
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.02em}
+  .b1{background:var(--good-tint);color:var(--good)}
+  .b2{background:var(--warn-tint);color:var(--warn)}
+  .b3{background:var(--accent-tint);color:var(--accent-700)}
+
+  .checklist{list-style:none;padding:0;margin:14px 0}
+  .checklist li{padding-left:30px;position:relative;margin:7px 0}
+  .checklist li:before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border:2px solid var(--line);border-radius:5px}
+
+  /* progress: per-step checkboxes synced to the quick-start checklist */
+  .step > h3{padding-right:104px}
+  .step-toggle{position:absolute;top:16px;right:18px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none}
+  .step-toggle input,.sec-toggle input{width:16px;height:16px;accent-color:var(--good);cursor:pointer;margin:0}
+  .step.completed{background:var(--good-tint);border-color:#cfe7da;box-shadow:inset 3px 0 0 var(--good)}
+  .step.completed .step-toggle{color:var(--good)}
+  .sec-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;margin:0 0 8px}
+  #part-b.completed{box-shadow:inset 4px 0 0 var(--good);border-radius:var(--radius)}
+  #part-b.completed .sec-toggle{color:var(--good)}
+  #qs-list li{cursor:pointer}
+  #qs-list li.done{color:var(--muted)}
+  #qs-list li.done:before{background:var(--good);border-color:var(--good)}
+  #qs-list li.done:after{content:"✓";position:absolute;left:0;top:3px;width:18px;height:18px;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  #qs-progress{font-size:13px;font-weight:700;color:var(--good);margin-left:8px}
+  .reset-progress{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;margin-left:6px}
+  .godeeper{margin:18px 0 0;border-top:1px dashed var(--line);padding-top:12px}
+  .godeeper .gd-lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .godeeper ul{list-style:none;margin:0;padding:0}
+  .godeeper li{margin:5px 0;font-size:13.5px;line-height:1.5}
+  .godeeper li a{font-weight:600}
+  .godeeper li .gd-d{color:var(--muted);font-weight:400}
+  footer{border-top:1px solid var(--line);padding:26px 0 0;margin-top:50px;font-size:13px;color:var(--muted)}
+
+  @media (max-width:980px){
+    nav.toc{display:none}
+    main{padding:0 22px}
+    .cards,.files3{grid-template-columns:1fr}
+    h1{font-size:32px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ TOC ============ -->
+  <nav class="toc" aria-label="Table of contents">
+    <div class="brand">AI-Ready Design System
+      <small>A designer's playbook</small>
+    </div>
+    <ol>
+      <li><a href="#intro">Start here</a></li>
+      <li><a href="#golden">The golden path</a></li>
+      <li><a href="#model">What "AI-ready" means</a></li>
+      <li><a href="#principles">4 principles</a></li>
+
+      <li><a class="head" href="#part-a">Part A — Extract</a></li>
+      <li><a class="sub" href="#step1">1. Audit your starting point</a></li>
+      <li><a class="sub" href="#step2">2. Extract tokens → JSON</a></li>
+      <li><a class="sub" href="#step3">3. Structure the tokens</a></li>
+      <li><a class="sub" href="#step4">4. Document components</a></li>
+      <li><a class="sub" href="#step5">5. Write the instruction file</a></li>
+      <li><a class="sub" href="#step6">6. Validate</a></li>
+      <li><a class="sub" href="#example">Worked example: Button</a></li>
+
+      <li><a class="head" href="#part-b">Part B — Keep in sync</a></li>
+      <li><a class="sub" href="#tiers">3 sync tiers</a></li>
+      <li><a class="sub" href="#pick-tier">Pick your tier</a></li>
+
+      <li><a class="head" href="#part-c">Part C — Reference</a></li>
+      <li><a class="sub" href="#tools">Tools table</a></li>
+      <li><a class="sub" href="#quickstart">Quick-start checklist</a></li>
+      <li><a class="sub" href="#troubleshoot">Troubleshooting</a></li>
+      <li><a class="sub" href="#glossary">Glossary</a></li>
+      <li><a class="sub" href="#sources">Sources</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+  <div class="inner">
+
+    <header class="hero" id="top">
+      <span class="eyebrow">Designer's Playbook</span>
+      <h1>Make your Figma design system AI-ready</h1>
+      <p class="lede">Turn the design system you already have in Figma into files that AI tools (Lovable, Cursor, Claude Code) actually follow, so prototypes stay on-system instead of drifting. Then keep those files in sync as Figma changes.</p>
+      <div class="meta-row">
+        <span>~15 min read</span>
+        <span>For designers (light-technical OK)</span>
+        <span>Covers all paths, you pick</span>
+        <span>No code required for the basic route</span>
+      </div>
+    </header>
+
+    <!-- INTRO -->
+    <section id="intro">
+      <h2><span class="num">→</span>Start here</h2>
+      <p class="section-intro">AI prototyping tools are good at generating UI, but without your system they guess: random hex colors, arbitrary spacing, components that don't exist. The result looks fine in session 1 and falls apart by session 10. The fix isn't a better prompt. It's giving the AI a machine-readable version of your design system so the decisions are already made and it just executes them.</p>
+
+      <div class="call note">
+        <span class="lbl">The whole idea in one line</span>
+        Stop making the AI <em>guess</em> your design system. Hand it your tokens, your components, and the rules, in formats it can read.
+      </div>
+
+      <h4>What you'll have at the end</h4>
+      <div class="files3">
+        <div class="file-box">
+          <div class="fn">tokens.json</div>
+          <div class="fd">Every value (color, spacing, type, radius, elevation, motion) as machine-readable tokens.</div>
+        </div>
+        <div class="file-box">
+          <div class="fn">components/*.md</div>
+          <div class="fd">One plain-text spec per component: what it is, its tokens, props, states, do/don't.</div>
+        </div>
+        <div class="file-box">
+          <div class="fn">CLAUDE.md / rules</div>
+          <div class="fd">The instruction file that tells the AI to read the two above and never hardcode.</div>
+        </div>
+      </div>
+
+      <h4>...which live as files like this</h4>
+      <span class="filename">your project</span>
+<pre><code>design-system/
+├─ <span class="k">tokens.json</span>            <span class="c"># all your tokens (DTCG)</span>
+├─ components/
+│  ├─ <span class="k">button.md</span>
+│  └─ <span class="k">input.md</span>
+├─ <span class="k">components-index.md</span>    <span class="c"># the registry the AI scans first</span>
+└─ <span class="k">DESIGN.md</span>              <span class="c"># or CLAUDE.md / llms.txt, the rules</span></code></pre>
+      <p>Everything else in this guide is how to produce those three, and how to keep them current.</p>
+    </section>
+
+    <!-- GOLDEN PATH -->
+    <section id="golden">
+      <h2><span class="num">⚡</span>The golden path (if you just want to start)</h2>
+      <p class="section-intro">This guide shows every option. You don't need them all. If you're a typical designer, do exactly this. Each step links to its detail below.</p>
+      <div class="call good">
+        <span class="lbl">Do these 7 things</span>
+        <ol style="margin:6px 0 0;padding-left:20px">
+          <li>Get your Figma onto <strong>Variables</strong> (that's <a href="#step1">Lane A</a>). Not there yet? ~30 min with a migrate plugin.</li>
+          <li>Clean it with <strong>FigmaLint</strong> (<a href="#step1">Step 1</a>).</li>
+          <li>Export tokens with <strong>Figma native DTCG export</strong> into <code>tokens.json</code> (<a href="#step2">Step 2</a>).</li>
+          <li>Write specs for your <strong>5 most-used components</strong> (<a href="#step4">Step 4</a>).</li>
+          <li>Hand the AI one <strong><code>DESIGN.md</code></strong> or <code>CLAUDE.md</code> (<a href="#step5">Step 5</a>).</li>
+          <li>Sync = <strong>Tier 1 manual re-export</strong> to start (<a href="#tiers">Part B</a>).</li>
+          <li>Run the <strong>test prompt</strong> to confirm it works (<a href="#step6">Step 6</a>).</li>
+        </ol>
+      </div>
+      <p>Everything below is the detail behind these 7 steps. Skip around as needed.</p>
+    </section>
+
+    <!-- MODEL -->
+    <section id="model">
+      <h2><span class="num">◆</span>What "AI-ready" actually means</h2>
+      <p class="section-intro">An AI-ready design system is three layers the AI reads, in three formats. That's it.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Layer</th><th>Format</th><th>What it carries</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tokens</strong></td><td><code>tokens.json</code><br>(W3C DTCG)</td><td>The values: color, spacing, typography, radius, elevation, motion. The standard JSON format every modern tool now understands.</td></tr>
+          <tr><td><strong>Components</strong></td><td><code>components/*.md</code> + index</td><td>The meaning: intent, anatomy, which tokens, props, states, accessibility, do/don't, and the code it maps to.</td></tr>
+          <tr><td><strong>Instructions</strong></td><td><code>CLAUDE.md</code> / <code>DESIGN.md</code> / <code>llms.txt</code></td><td>The rules: read specs first, use only tokens, reuse before inventing, never hardcode.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="call tip">
+        <span class="lbl">Why JSON + Markdown, not a pretty Figma page</span>
+        A beautiful documentation frame is for humans. An AI has to reconstruct meaning from a node tree and coordinates, which is slow and unreliable. Plain structured text states the meaning outright. (Southleft calls this <em>declared</em> beats <em>designed</em>.)
+      </div>
+    </section>
+
+    <!-- PRINCIPLES -->
+    <section id="principles">
+      <h2><span class="num">★</span>Four principles to keep in mind</h2>
+      <div class="cards">
+        <div class="card">
+          <h4>Declared &gt; Designed</h4>
+          <p>Explicit text the AI can parse beats visual frames it has to interpret. Inferred meaning is where AI gets expensive and wrong.</p>
+          <span class="src">Southleft — Designed vs Declared</span>
+        </div>
+        <div class="card">
+          <h4>Tokens kill drift</h4>
+          <p>A closed token layer means the AI looks up <code>color.text.link</code> instead of asking "what blue?". Session 10 looks like session 1.</p>
+          <span class="src">hvpandya — LLM design systems</span>
+        </div>
+        <div class="card">
+          <h4>Structured content wins</h4>
+          <p>Atlassian measured it: structured DS content gave AI 52% more accuracy, 34% faster tasks, 16% fewer tokens vs freeform docs.</p>
+          <span class="src">Atlassian — Teaching AI our design language</span>
+        </div>
+        <div class="card">
+          <h4>Humans upstream, AI downstream</h4>
+          <p>You define the constraints and context once. The AI executes inside boundaries a person already set. Strong context in, accurate output out.</p>
+          <span class="src">Southleft — Context-based design systems</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="soft" />
+
+    <!-- ============ PART A ============ -->
+    <section id="part-a">
+      <span class="part-tag">Part A</span>
+      <h2 style="margin-top:2px">Extract — Figma → AI-ready files</h2>
+      <p class="section-intro">Six steps. Steps 1–3 handle tokens, step 4 handles components, step 5 wires it to your AI tool, step 6 checks it works. Where a step branches, pick the lane that matches your Figma.</p>
+
+      <!-- STEP 1 -->
+      <div class="step" id="step1">
+        <h3><span class="step-no">1</span>Audit your starting point</h3>
+        <label class="step-toggle"><input type="checkbox" class="step-check" data-step="step1"> <span class="st-label">Mark done</span></label>
+        <p>Before extracting anything, figure out what you already have. This decides which lane you follow in step 2.</p>
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>In Figma you have…</th><th>Lane</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td>Variables (collections, modes for light/dark, aliases)</td><td><span class="lane-mark">A</span></td><td>Modern setup. Cleanest path. Export almost directly.</td></tr>
+            <tr><td>Only Color / Text / Effect <strong>Styles</strong></td><td><span class="lane-mark">B</span></td><td>Older setup. You'll migrate or extract from Styles first.</td></tr>
+            <tr><td>Mostly hardcoded, a few styles, no system</td><td><span class="lane-mark">C</span></td><td>Define a minimal token set before you can export anything useful.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <h4>Tools for this step</h4>
+        <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink-2)"><strong>What the plugin is for here:</strong> confirm your lane, and spot anything hardcoded or off-system before you extract, so the mess doesn't carry into your tokens and specs. A basic lint covers it. If your file is already tidy, just confirm your lane and move to Step 2.</p>
+        <ul class="tight">
+          <li><strong>Audit + clean (recommended, no API):</strong> run <a href="https://www.figma.com/community/plugin/801195587640428208/design-lint" target="_blank" rel="noopener"><strong>Design Lint</strong></a>. Free, open-source, fully local (no API key). Finds missing text / fill / stroke / effect styles and off-scale radii, exactly the "what's hardcoded" pass this step needs. Add a free contrast checker (<a href="https://www.figma.com/community/plugin/732603254453395948/stark-contrast-accessibility-checker" target="_blank" rel="noopener">Stark</a> or <a href="https://www.figma.com/community/plugin/748533339900865323/contrast" target="_blank" rel="noopener">Contrast</a>) for accessibility.</li>
+          <li><strong>Want more (AI docs + deeper a11y)?</strong> <a href="https://www.figma.com/community/plugin/1521241390290871981/figmalint" target="_blank" rel="noopener"><strong>FigmaLint</strong></a> does this audit plus drafts component docs and WCAG checks, but it's AI-powered so it needs your own Anthropic / OpenAI / Gemini key. Overkill just for this step, more useful later in <a href="#step4">Step 4</a>.</li>
+          <li><strong>Just look:</strong> open the Variables panel and the Styles list. 30 seconds tells you your lane.</li>
+          <li><strong>Faster, with Claude:</strong> if you have the <em>figma-console MCP</em>, ask it to run <code>figma_get_design_system_summary</code> and <code>figma_audit_design_system</code>. It returns a count of variables, styles, components, and flags inconsistencies.</li>
+        </ul>
+        <div class="call tip">
+          <span class="lbl">Clean before you extract</span>
+          Garbage in, garbage out. Tokens and specs exported from a messy Figma stay messy. Fixing hardcoded values and naming at the source (with Design Lint, or FigmaLint) is the cheapest moment to do it.
+        </div>
+        <div class="godeeper">
+          <span class="gd-lbl">Go deeper ↗</span>
+          <ul>
+            <li><a href="https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma" target="_blank" rel="noopener">Guide to variables in Figma ↗</a> <span class="gd-d">Figma Help. Collections and modes, so you know your lane.</span></li>
+            <li><a href="https://southleft.com/insights/design-systems/designing-for-developers-introducing-figmalint/" target="_blank" rel="noopener">Introducing FigmaLint ↗</a> <span class="gd-d">Southleft. What the audit checks and why it matters for AI.</span></li>
+            <li><a href="https://github.com/destefanis/design-lint" target="_blank" rel="noopener">Design Lint (open source) ↗</a> <span class="gd-d">The no-API audit plugin. Source on GitHub.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step" id="step2">
+        <h3><span class="step-no">2</span>Extract tokens → DTCG JSON</h3>
+        <label class="step-toggle"><input type="checkbox" class="step-check" data-step="step2"> <span class="st-label">Mark done</span></label>
+        <p><a href="https://www.designtokens.org/" target="_blank" rel="noopener"><strong>DTCG</strong></a> (W3C Design Tokens Community Group) is the now-stable standard JSON format for design tokens. Target this format and every tool downstream understands it. Follow your lane:</p>
+
+        <h4><span class="lane-mark">Lane A</span> — you have Variables</h4>
+        <ul class="tight">
+          <li><strong>Figma native DTCG export (recommended, no plugin).</strong> Figma can export Variables as DTCG-compliant JSON directly. Cleanest and free.</li>
+          <li><a href="https://tokens.studio/" target="_blank" rel="noopener"><strong>Tokens Studio</strong></a> — if you want more control, multi-theme handling, or you'll do two-way sync later (see Part B).</li>
+          <li><strong>Exporter plugins</strong> — <a href="https://www.figma.com/community/plugin/1560757977662930693/token-press-dtcg-style-dictionary-exporter" target="_blank" rel="noopener">Token Press</a>, <a href="https://www.figma.com/community/plugin/1590704268871516927/design-token-exporter" target="_blank" rel="noopener">Design Token Exporter</a>, or <a href="https://www.figma.com/community/plugin/1602387835479491374/dtcg-design-token-manager" target="_blank" rel="noopener">DTCG Design Token Manager</a>. All output DTCG JSON, all free.</li>
+        </ul>
+        <div class="call tip">
+          <span class="lbl">Where to actually click (native export)</span>
+          <ol style="margin:6px 0 0;padding-left:20px">
+            <li>Open the <strong>Local variables</strong> panel in your Figma file (right sidebar, with nothing selected).</li>
+            <li>Use the collection's <strong>Export</strong> action and choose <strong>DTCG / W3C</strong> JSON.</li>
+            <li>Save it as <code>tokens.json</code>. Done.</li>
+          </ol>
+          <p style="margin:8px 0 0">No native export on your plan? Use the <a href="https://www.figma.com/community/plugin/1560757977662930693/token-press-dtcg-style-dictionary-exporter" target="_blank" rel="noopener">Token Press</a> or <a href="https://www.figma.com/community/plugin/1590704268871516927/design-token-exporter" target="_blank" rel="noopener">Design Token Exporter</a> plugin, same DTCG output. Figma renames menu items often, so go by the labels above, not exact position.</p>
+        </div>
+
+        <h4><span class="lane-mark">Lane B</span> — you have Styles only</h4>
+        <ul class="tight">
+          <li><strong>Migrate Styles → Variables first (best long-term).</strong> Figma has no native bulk converter, so use a plugin. Two moves:
+            <ol style="margin:5px 0 4px">
+              <li><strong>Create variables from your styles:</strong> <a href="https://www.figma.com/community/plugin/1253669344925342575/styles-to-variables" target="_blank" rel="noopener">Styles to Variables</a> or <a href="https://www.figma.com/community/plugin/1253946217627460950/convert-color-styles-to-variables" target="_blank" rel="noopener">Convert Color Styles to Variables</a> for colors, <a href="https://www.figma.com/community/plugin/1362113065265022213/text-styles-to-variables" target="_blank" rel="noopener">Text Styles to Variables</a> for type. Each style becomes a named variable.</li>
+              <li><strong>Swap the applied styles</strong> across your designs to the new variables with <a href="https://www.figma.com/community/plugin/1271445757080663148/swap-color-styles-to-variables" target="_blank" rel="noopener">Swap color styles to variables</a>, so the file references variables, not styles.</li>
+            </ol>
+            Then follow Lane A to export.</li>
+          <li><strong>Or export Styles directly:</strong> Tokens Studio and some exporter plugins can read Color/Text/Effect Styles and emit DTCG JSON without a full migration. Faster, slightly messier.</li>
+        </ul>
+        <div class="call note">
+          <span class="lbl">Before you convert</span>
+          Gradients, multi-fill, and image styles won't convert, leave those as styles. Variable names must be unique, so duplicate style names get skipped. Keep the originals until you've checked the variables.
+        </div>
+
+        <h4><span class="lane-mark">Lane C</span> — mostly unstructured</h4>
+        <ul class="tight">
+          <li>Don't export chaos. <strong>Define a minimal token set first:</strong> ~8 colors, a 4/8px spacing scale, 5 type sizes, 2–3 radii, 2 shadows. Apply them as Variables in Figma, then follow Lane A.</li>
+          <li>This is also the cheapest moment to clean up naming.</li>
+        </ul>
+
+        <div class="call tip">
+          <span class="lbl">Live alternative (the official Figma path)</span>
+          Instead of a static file, the <a href="https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server" target="_blank" rel="noopener"><strong>official Figma Dev Mode MCP server</strong></a> exposes your tokens and components as structured context that Cursor / Claude Code / Copilot read on demand. Figma's own position is "MCP is the unlock." This is separate from the third-party figma-console MCP. Use a static <code>tokens.json</code> for portability (Lovable, sharing); use the official MCP for live design-to-code in a code editor. Many teams do both.
+        </div>
+
+        <p>A small slice of what DTCG tokens look like:</p>
+        <span class="filename">tokens.json (DTCG)</span>
+<pre><code><span class="k">"color"</span>: {
+  <span class="k">"$type"</span>: <span class="s">"color"</span>,
+  <span class="k">"brand"</span>: {
+    <span class="k">"600"</span>: { <span class="k">"$value"</span>: <span class="s">"#c8102e"</span> },
+    <span class="k">"100"</span>: { <span class="k">"$value"</span>: <span class="s">"#fbeef0"</span> }
+  },
+  <span class="k">"text"</span>: {
+    <span class="k">"default"</span>: { <span class="k">"$value"</span>: <span class="s">"{color.neutral.900}"</span> },
+    <span class="k">"muted"</span>:   { <span class="k">"$value"</span>: <span class="s">"{color.neutral.600}"</span> },
+    <span class="k">"link"</span>:    { <span class="k">"$value"</span>: <span class="s">"{color.brand.600}"</span> }
+  }
+}</code></pre>
+        <p>Notice <code>text.link</code> doesn't repeat a hex, it <em>points</em> to <code>brand.600</code>. That indirection is the next step.</p>
+        <p>After you export, sanity-check three things: tokens are grouped by type (color, dimension, etc.), aliases point to other tokens (not a raw hex), and light/dark live as separate modes. If any is off, fix it in <a href="#step3">Step 3</a>.</p>
+        <div class="godeeper">
+          <span class="gd-lbl">Go deeper ↗</span>
+          <ul>
+            <li><a href="https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections" target="_blank" rel="noopener">Create and manage variables ↗</a> <span class="gd-d">Figma Help. The source you export from.</span></li>
+            <li><a href="https://www.misha.wtf/blog/figma-dtcg-design-tokens" target="_blank" rel="noopener">DTCG design tokens in Figma ↗</a> <span class="gd-d">Hands-on walkthrough to W3C JSON.</span></li>
+            <li><a href="https://docs.tokens.studio/manage-settings/token-format" target="_blank" rel="noopener">Token format: DTCG vs legacy ↗</a> <span class="gd-d">Tokens Studio docs. What valid DTCG looks like.</span></li>
+            <li><a href="https://styledictionary.com/" target="_blank" rel="noopener">Style Dictionary ↗</a> <span class="gd-d">Turn tokens into CSS / iOS / Android.</span></li>
+            <li><a href="https://medium.com/design-bootcamp/6-best-worked-plugins-that-convert-styles-to-variables-in-figma-f30b2f49921b" target="_blank" rel="noopener">Styles → Variables: plugin roundup ↗</a> <span class="gd-d">For Lane B. Which converter plugin to pick.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step" id="step3">
+        <h3><span class="step-no">3</span>Structure the tokens (3 tiers)</h3>
+        <label class="step-toggle"><input type="checkbox" class="step-check" data-step="step3"> <span class="st-label">Mark done</span></label>
+        <p>Raw exported tokens are usually flat and ugly. Restructure into three tiers so the AI (and your code) reference meaning, not values. This is the single highest-leverage move for stopping drift.</p>
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Tier</th><th>Example</th><th>Who reads it</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Primitive</strong> (raw)</td><td><code>color.brand.600 = #c8102e</code></td><td>Nobody, directly. The palette.</td></tr>
+            <tr><td><strong>2. Semantic / alias</strong></td><td><code>color.text.link = {color.brand.600}</code></td><td>Components and the AI. The decision.</td></tr>
+            <tr><td><strong>3. Component</strong> (optional)</td><td><code>button.bg = {color.brand.600}</code></td><td>One specific component, when it needs its own knob.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <ul class="tight">
+          <li>The AI should only ever reference <strong>tier 2</strong> (and tier 3). It never sees a raw hex.</li>
+          <li>Group by DTCG <code>$type</code>: <code>color</code>, <code>dimension</code> (spacing/size/radius), <code>typography</code>, <code>shadow</code>, <code>duration</code>/<code>cubicBezier</code> (motion).</li>
+          <li>Naming convention: <code>category.role.variant</code> (e.g. <code>color.surface.raised</code>, <code>space.300</code>, <code>text.heading.lg</code>). Pick one, keep it boring and consistent.</li>
+        </ul>
+        <div class="call tip">
+          <span class="lbl">How to actually restructure (pick one)</span>
+          <ul style="margin:6px 0 0">
+            <li><strong>In Figma (cleanest):</strong> split into two collections, a <em>Primitives</em> collection (raw values) and a <em>Semantic</em> collection whose variables alias the primitives (set a variable's value to another variable). Re-export and it comes out tiered.</li>
+            <li><strong>In Tokens Studio:</strong> keep separate token sets (primitives, semantic) and point one token at another with <code>{alias}</code> references.</li>
+            <li><strong>By hand in <code>tokens.json</code>:</strong> wrap raw values in a primitive group, then make semantic tokens reference them with <code>{...}</code>. Fine for small systems only.</li>
+          </ul>
+        </div>
+        <div class="godeeper">
+          <span class="gd-lbl">Go deeper ↗</span>
+          <ul>
+            <li><a href="https://medium.com/eightshapes-llc/naming-tokens-in-design-systems-9e86c7444676" target="_blank" rel="noopener">Naming tokens in design systems ↗</a> <span class="gd-d">Nathan Curtis (EightShapes). The canonical naming reference.</span></li>
+            <li><a href="https://medium.com/@jdposada/design-tokens-architecture-7544c9a8f33a" target="_blank" rel="noopener">Design tokens architecture ↗</a> <span class="gd-d">Primitive → semantic → component tiers in practice.</span></li>
+            <li><a href="https://www.designtokens.org/" target="_blank" rel="noopener">The DTCG format ↗</a> <span class="gd-d">The spec: groups, <code>$type</code>, aliases.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step" id="step4">
+        <h3><span class="step-no">4</span>Document components → declared Markdown</h3>
+        <label class="step-toggle"><input type="checkbox" class="step-check" data-step="step4"> <span class="st-label">Mark done</span></label>
+        <p>Tokens tell the AI <em>what values exist</em>. Component specs tell it <em>how to assemble them</em>. Write one Markdown file per component using this 8-section template. Keep it short, factual, parseable.</p>
+        <span class="filename">components/button.md</span>
+<pre><code><span class="k"># Button</span>
+
+<span class="k">## Metadata</span>
+Status: stable · Figma: Components/Button · Code: &lt;Button&gt; (shadcn/ui)
+
+<span class="k">## Overview</span>
+Primary call to action. One primary button per view.
+
+<span class="k">## Anatomy</span>
+[icon?] [label] [icon?] — container, padding space.300 / space.200, radius radius.200
+
+<span class="k">## Tokens used</span>
+bg: color.brand.600 (hover color.brand.700) · text: color.text.onBrand
+padding: space.300 / space.200 · radius: radius.200
+
+<span class="k">## Props / API</span>
+variant: primary | secondary | ghost  (default primary)
+size:    sm | md | lg                 (default md)
+disabled: boolean                     (default false)
+
+<span class="k">## States</span>
+default, hover, active, focus-visible, disabled, loading
+
+<span class="k">## Code example</span>
+&lt;Button variant="primary" size="md"&gt;Save&lt;/Button&gt;
+
+<span class="k">## Related</span>
+[[icon]], [[input]] — do NOT use inside [[toast]]</code></pre>
+
+        <h4>Where to write these (and keep them coupled)</h4>
+        <ul class="tight">
+          <li><strong>Best for staying in sync:</strong> put the spec text in the Figma <em>component description field</em> (select the main component, it's in the right panel under the component name). It travels with the component, so it can't drift away from the design.</li>
+          <li><strong>Best for AI tools:</strong> also keep them as <code>.md</code> files in a folder the AI can read.</li>
+          <li>Produce a <code>components-index.md</code> listing every component with a one-line summary (the "registry" the AI scans first). Fastest way: one prompt, <em>"list every file in components/ with its one-line Overview as components-index.md."</em></li>
+        </ul>
+        <h4>Tools for this step</h4>
+        <ul class="tight">
+          <li><strong>Draft fast:</strong> <code>figma_generate_component_doc</code> (figma-console MCP) generates a first pass per component. Then you curate, you don't ship raw AI output.</li>
+          <li><strong>Or use FigmaLint:</strong> the same plugin from Step 1 also outputs structured, dev/AI-ready component docs, a solid first draft for these specs.</li>
+          <li><strong>Write back into Figma:</strong> <code>figma_set_description</code> pushes the curated spec into the description field.</li>
+          <li><strong>Map to real code:</strong> <a href="https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect" target="_blank" rel="noopener"><strong>Code Connect</strong></a> (Figma official) links a component to its actual code snippet. Bonus: it feeds the official Figma MCP server, so AI tools get your real component instead of a guess.</li>
+          <li><strong>Fill in states fast:</strong> give the AI one finished state of a component and have it generate the rest (hover, focus, disabled, loading, error), quicker than drawing each by hand, then you document the set.</li>
+        </ul>
+        <div class="call tip">
+          <span class="lbl">What makes a good spec</span>
+          Declarative, not descriptive. State the tokens, props, and states as facts; don't narrate the visuals in prose. One component per file. Put the same text in the Figma description field so it can't drift from the design.
+        </div>
+        <div class="godeeper">
+          <span class="gd-lbl">Go deeper ↗</span>
+          <ul>
+            <li><a href="https://southleft.substack.com/p/designed-vs-declared-how-to-document" target="_blank" rel="noopener">Designed vs Declared ↗</a> <span class="gd-d">Southleft. How to write specs an AI parses reliably.</span></li>
+            <li><a href="https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect" target="_blank" rel="noopener">Code Connect ↗</a> <span class="gd-d">Figma Help. Map components to their real code.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="step" id="step5">
+        <h3><span class="step-no">5</span>Write the AI instruction file</h3>
+        <label class="step-toggle"><input type="checkbox" class="step-check" data-step="step5"> <span class="st-label">Mark done</span></label>
+        <p>This is the file that makes the AI <em>use</em> everything above. Without it, the tokens and specs just sit there. Pick the variant for your tool, all are here.</p>
+
+        <h4>Variant 1 — Claude Code / Cursor</h4>
+        <p>A <code>CLAUDE.md</code> (or <code>.cursorrules</code>) at the project root, next to <code>tokens.json</code> and <code>components/</code>.</p>
+        <span class="filename">CLAUDE.md</span>
+<pre><code><span class="k"># Design system rules — read before generating any UI</span>
+
+You build UI for &lt;Product&gt;. Follow our design system exactly.
+
+<span class="k">## Always</span>
+- Read components/&lt;name&gt;.md before using a component.
+- Use ONLY tokens from tokens.json. Never hardcode hex, px,
+  font sizes, radii, or shadows.
+- Library-first: reuse an existing component before making one.
+- Implement every state listed in the spec
+  (hover, focus-visible, disabled, loading).
+
+<span class="k">## Never</span>
+- Invent components, colors, or spacing.
+- Use inline styles when a token exists.
+
+<span class="k">## Files</span>
+- Tokens:      tokens.json
+- Components:  components/*.md  (index: components-index.md)
+- Before finishing UI, check: zero hardcoded values.</code></pre>
+
+        <h4>Variant 2 — Lovable</h4>
+        <ul class="tight">
+          <li>Lovable has a native <a href="https://docs.lovable.dev/features/design-systems" target="_blank" rel="noopener"><strong>Design Systems</strong></a> feature and a <strong>Knowledge Base</strong> in project settings. Put the rules above + your token list there.</li>
+          <li>Lovable is <strong>shadcn/Radix-based</strong>, so map your tokens to its <strong>semantic tokens</strong>: shadcn exposes CSS variables like <code>--primary</code>, <code>--background</code>, <code>--foreground</code>, <code>--radius</code> in <code>index.css</code>, set those to your token values. Then state the rule plainly: <em>"use semantic design-system tokens, never write custom styles in components."</em></li>
+          <li>Name your base library in the first prompt (e.g. "built on shadcn") so it stops reinventing primitives. This is the exact flow you already use for workshops.</li>
+        </ul>
+
+        <h4>Variant 3 — Tool-agnostic / shareable: <a href="https://llmstxt.org/" target="_blank" rel="noopener"><code>llms.txt</code></a></h4>
+        <p>An emerging standard (already shipped by <a href="https://nordhealth.design/ai/llms-txt/" target="_blank" rel="noopener">Nord</a>, <a href="https://design.cms.gov/using-ai/llms-txt/" target="_blank" rel="noopener">CMS</a>, and <a href="https://atlassian.design/llms.txt" target="_blank" rel="noopener">Atlassian</a> design systems): a token-efficient Markdown index that any AI can read. Small <code>llms.txt</code> points to everything; optional <code>llms-full.txt</code> carries the full docs.</p>
+        <div class="call note">
+          <span class="lbl">At scale: split it (the Atlassian model)</span>
+          Atlassian's <a href="https://atlassian.design/llms.txt" target="_blank" rel="noopener"><code>llms.txt</code></a> is a small root index that points to focused files, one per concern: <code>llms-tokens.txt</code>, <code>llms-components.txt</code>, <code>llms-primitives.txt</code>, <code>llms-styling.txt</code>, <code>llms-a11y.txt</code>. The agent reads the index, then pulls only the layer it needs. Overkill for a workshop kit on day one, but the right shape once it grows. They also publish an <strong>MCP server</strong> (<code>npx @atlaskit/ads-mcp</code>) and an agent <strong>skill</strong> from the same content.
+        </div>
+        <span class="filename">llms.txt</span>
+<pre><code><span class="k"># Acme Design System</span>
+
+&gt; Tokens + components for AI-assisted prototyping.
+&gt; Use tokens, reuse components, never hardcode.
+
+<span class="k">## Tokens</span>
+- [tokens.json](./tokens.json): all color, space, type, radius, elevation, motion
+
+<span class="k">## Components</span>
+- [Button](./components/button.md): primary call to action
+- [Input](./components/input.md): text field
+- [Card](./components/card.md): content container
+
+<span class="k">## Full docs</span>
+- [llms-full.txt](./llms-full.txt): every component, props, states, examples</code></pre>
+
+        <h4>Variant 4 — <code>DESIGN.md</code> (Google Labs standard, 2026)</h4>
+        <p>The newest option, and the most standardized. One file, two parts: <strong>YAML front matter</strong> holds the tokens, a <strong>Markdown body</strong> holds the rationale and rules. Open-sourced by <a href="https://github.com/google-labs-code/design.md" target="_blank" rel="noopener">Google Labs</a> (out of Google Stitch), Apache 2.0. The line they use: <em>README.md is for humans, DESIGN.md is for agents.</em> Hand it to Claude Code, Cursor, or Copilot and it generates on-brand UI without you re-explaining the system every prompt.</p>
+        <span class="filename">DESIGN.md</span>
+<pre><code><span class="c">---</span>
+<span class="c"># tokens (machine-readable front matter)</span>
+<span class="k">color:</span>
+  brand-600:    <span class="s">"#c8102e"</span>
+  text-default: <span class="s">"#16181d"</span>
+  text-link:    <span class="s">"{color.brand-600}"</span>
+<span class="k">space:</span>  { 100: 4px, 200: 8px, 400: 16px }
+<span class="k">radius:</span> { md: 8px }
+<span class="k">type:</span>
+  heading-lg: { size: 24px, weight: 700, line: 1.2 }
+<span class="c">---</span>
+
+<span class="k"># Acme Design System</span>
+
+<span class="k">## Principles</span>
+Calm, high-contrast, content-first. One primary action per view.
+
+<span class="k">## Usage</span>
+- brand-600 only for primary actions and links.
+- Spacing is a 4 / 8px scale. No arbitrary values.
+- Button: radius.md, padding space.400 / space.200.
+
+<span class="k">## Components</span>
+Button, Input, Card. Reuse before inventing, match all states.</code></pre>
+        <div class="call tip">
+          <span class="lbl">DESIGN.md vs tokens.json (DTCG)</span>
+          Complementary, not rivals. <strong>DTCG</strong> is the interchange format between design tools (Figma ↔ code, Tokens Studio sync, Style Dictionary builds), best for large or multi-platform systems. <strong>DESIGN.md</strong> is the handoff format to a coding agent, best for portability and small-to-medium systems. Common pattern: keep DTCG as the source of truth and <em>generate</em> DESIGN.md from it as the agent-facing entry point.
+        </div>
+
+        <div class="call note">
+          <span class="lbl">Which variant?</span>
+          Coding in an editor → Variant 1 or the standardized Variant 4 (<code>DESIGN.md</code>). Prototyping in Lovable → Variant 2. Publishing for any AI / sharing across teams → Variant 3. They're not exclusive; the same <code>tokens.json</code> + <code>components/*.md</code> feed all of them.
+        </div>
+        <div class="call good">
+          <span class="lbl">Make the AI actually follow it (what teams at scale do)</span>
+          A rules file is the start. Three moves that lift accuracy, from teams like Coinbase and Atlassian:
+          <ul style="margin:8px 0 2px">
+            <li><strong>Give it a reference to imitate.</strong> Point the AI at one well-built, on-system example (a real screen or component). It copies a good example better than it follows abstract rules.</li>
+            <li><strong>Save reusable prompt templates.</strong> Keep a few fill-in-the-blank prompts so every run starts the same way (e.g. "Build [X] using our tokens + components, then list what you used").</li>
+            <li><strong>Package it as a shared skill.</strong> Once it works, save the rules + templates as a Claude / Cursor skill or a Lovable Knowledge entry, so the whole team reuses it, not just you.</li>
+          </ul>
+          Coinbase ran this and a feature that normally takes 2-4 weeks shipped in about 4 days on their first pilot.
+        </div>
+        <div class="godeeper">
+          <span class="gd-lbl">Go deeper ↗</span>
+          <ul>
+            <li><a href="https://github.com/google-labs-code/design.md" target="_blank" rel="noopener">DESIGN.md spec ↗</a> <span class="gd-d">Google Labs. The single-file standard + examples.</span></li>
+            <li><a href="https://llmstxt.org/" target="_blank" rel="noopener">The llms.txt standard ↗</a> <span class="gd-d">Format + why it's token-efficient for AI.</span></li>
+            <li><a href="https://hvpandya.com/llm-design-systems" target="_blank" rel="noopener">LLM-readable design systems ↗</a> <span class="gd-d">hvpandya. The rules + closed token layer in depth.</span></li>
+            <li><a href="https://www.coinbase.com/blog/automating-figma-to-code-at-coinbase" target="_blank" rel="noopener">Automating Figma-to-code at Coinbase ↗</a> <span class="gd-d">Reference impl + rules doc + prompt templates, at scale.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- STEP 6 -->
+      <div class="step" id="step6">
+        <h3><span class="step-no">6</span>Validate it works</h3>
+        <label class="step-toggle"><input type="checkbox" class="step-check" data-step="step6"> <span class="st-label">Mark done</span></label>
+        <p>Two checks: does the AI follow it, and does the output stay clean.</p>
+        <h4>The test prompt</h4>
+        <div class="call note">
+          "Build a settings page using our design system. Use only tokens from <code>tokens.json</code> and components from <code>components-index.md</code>. At the end, list which tokens and components you used."
+        </div>
+        <p>If it lists real tokens/components and the result looks on-system, your setup works. If it invents a <code>#3B82F6</code> blue, your instruction file isn't strong or discoverable enough.</p>
+        <h4>The token audit (catches hardcoded values mechanically)</h4>
+        <p>Designer-friendly version: a one-line check you (or a dev) can run on generated code. It flags raw hex and px so nothing slips through.</p>
+<pre><code><span class="c"># flag hardcoded values in generated UI code</span>
+grep -rEn <span class="s">'#[0-9a-fA-F]{3,6}|[0-9]+px'</span> src/ \
+  &amp;&amp; echo <span class="s">"Hardcoded values found — replace with tokens"</span> &amp;&amp; exit 1 \
+  || echo <span class="s">"Clean."</span></code></pre>
+        <ul class="checklist">
+          <li>AI references real token names, not raw values</li>
+          <li>AI reuses existing components before creating new ones</li>
+          <li>States from the spec are present (hover, focus, disabled)</li>
+          <li>Audit returns clean (no stray hex / px)</li>
+        </ul>
+        <div class="godeeper">
+          <span class="gd-lbl">Go deeper ↗</span>
+          <ul>
+            <li><a href="https://hvpandya.com/llm-design-systems" target="_blank" rel="noopener">The audit + drift approach ↗</a> <span class="gd-d">hvpandya. Catch hardcoded values mechanically.</span></li>
+            <li><a href="https://www.figma.com/community/plugin/1521241390290871981/figmalint" target="_blank" rel="noopener">FigmaLint ↗</a> <span class="gd-d">Re-run for compliance + WCAG checks before each export.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- WORKED EXAMPLE -->
+      <div class="step" id="example">
+        <h3>Worked example: one Button, end to end</h3>
+        <p>The same 5 tokens and one Button carried through every step, so you can see the whole chain in one place.</p>
+
+        <h4>1. In Figma (Variables)</h4>
+        <ul class="tight">
+          <li><code>color.brand.600</code> = #c8102e &nbsp;·&nbsp; <code>color.text.onBrand</code> = #ffffff</li>
+          <li><code>space.400</code> = 16px &nbsp;·&nbsp; <code>space.200</code> = 8px &nbsp;·&nbsp; <code>radius.md</code> = 8px</li>
+        </ul>
+
+        <h4>2. Exported → <code>tokens.json</code> (DTCG)</h4>
+<pre><code><span class="k">"color"</span>: {
+  <span class="k">"brand"</span>: { <span class="k">"600"</span>: { <span class="k">"$value"</span>: <span class="s">"#c8102e"</span> } },
+  <span class="k">"text"</span>:  { <span class="k">"onBrand"</span>: { <span class="k">"$value"</span>: <span class="s">"#ffffff"</span> } }
+},
+<span class="k">"space"</span>:  { <span class="k">"200"</span>: { <span class="k">"$value"</span>: <span class="s">"8px"</span> }, <span class="k">"400"</span>: { <span class="k">"$value"</span>: <span class="s">"16px"</span> } },
+<span class="k">"radius"</span>: { <span class="k">"md"</span>: { <span class="k">"$value"</span>: <span class="s">"8px"</span> } }</code></pre>
+
+        <h4>3. Documented → <code>button.md</code> (short form)</h4>
+<pre><code><span class="k"># Button</span>
+bg: color.brand.600  ·  text: color.text.onBrand
+padding: space.400 / space.200  ·  radius: radius.md
+variant: primary | secondary | ghost  ·  size: sm | md | lg
+states: default, hover, active, focus-visible, disabled, loading</code></pre>
+        <p style="font-size:14px;color:var(--muted)">(Full 8-section template is in <a href="#step4">Step 4</a>.)</p>
+
+        <h4>4. Hand it to the AI, then test</h4>
+        <div class="call note">"Build a Save button using our design system. Use only tokens from <code>tokens.json</code> and the Button spec. List what you used."</div>
+        <p><strong>Good output:</strong> a primary button with background <code>color.brand.600</code>, text <code>color.text.onBrand</code>, padding <code>space.400 / space.200</code>, radius <code>radius.md</code>, plus hover and focus states, and a list naming those exact tokens. No raw hex anywhere. That's a working AI-ready system.</p>
+      </div>
+    </section>
+
+    <hr class="soft" />
+
+    <!-- ============ PART B ============ -->
+    <section id="part-b">
+      <span class="part-tag">Part B</span>
+      <h2 style="margin-top:2px">Keep them in sync</h2>
+      <label class="sec-toggle"><input type="checkbox" class="step-check" data-step="sync"> <span class="st-label">Mark done</span></label>
+      <p class="section-intro">Figma changes. Your tokens and specs have to follow, or the AI works from a stale system. The honest answer: <strong>pick one source of truth</strong>, then choose how much automation you want. Three tiers, lowest effort first. You don't need the highest one to start.</p>
+
+      <!-- TIERS -->
+      <div id="tiers">
+
+        <div class="step">
+          <h3><span class="badge b1">Tier 1</span> &nbsp;Manual re-export <span style="font-weight:500;color:var(--muted);font-size:14px">— zero code</span></h3>
+          <p><strong>Source of truth: Figma.</strong> When something changes, you re-export <code>tokens.json</code> the same way you first made it. Component specs stay coupled because they live in Figma description fields.</p>
+          <ul class="tight">
+            <li><strong>How:</strong> re-run Figma native DTCG export (or your plugin), drop the new file in place.</li>
+            <li><strong>Cadence:</strong> on a release, or weekly, or whenever you touch the system. Your call.</li>
+            <li><strong>Good for:</strong> solo designers, no repo, tokens that change rarely.</li>
+            <li><strong>Watch out:</strong> it's a human habit, so it's only as reliable as your discipline. Set a recurring reminder.</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <h3><span class="badge b2">Tier 2</span> &nbsp;Tokens Studio + GitHub two-way <span style="font-weight:500;color:var(--muted);font-size:14px">— light technical</span></h3>
+          <p><strong>Source of truth: a Git repo.</strong> Tokens live as JSON in GitHub. <strong>Tokens Studio</strong> syncs Figma ⇄ repo both ways, so a change in either side can flow to the other through a pull request.</p>
+          <ul class="tight">
+            <li><strong>How:</strong> connect Tokens Studio (Pro) to a GitHub repo, push/pull tokens from the plugin. Changes land as commits/PRs you can review.</li>
+            <li><strong>You need:</strong> a GitHub account and comfort with "open a PR, merge a PR". No coding.</li>
+            <li><strong>Good for:</strong> a designer who wants one source of truth, history, and a review step. ~264k teams use Tokens Studio for exactly this.</li>
+            <li><strong>Watch out:</strong> decide direction up front (does Figma win or does the repo win on conflict). Two-way without a rule gets confusing.</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <h3><span class="badge b3">Tier 3</span> &nbsp;Full CI/CD + Style Dictionary <span style="font-weight:500;color:var(--muted);font-size:14px">— needs dev support</span></h3>
+          <p><strong>Source of truth: the repo, fully automated.</strong> A change to tokens triggers a build that transforms and distributes them to wherever they're consumed (CSS, iOS, Android), untouched by hand. This is the Atlassian "self-healing" model.</p>
+          <ul class="tight">
+            <li><strong>How:</strong> Tokens Studio pushes DTCG JSON to GitHub → a <a href="https://github.com/features/actions" target="_blank" rel="noopener"><strong>GitHub Action</strong></a> runs <a href="https://styledictionary.com/" target="_blank" rel="noopener"><strong>Style Dictionary</strong></a> → outputs platform files automatically.</li>
+            <li><strong>Good for:</strong> a team with even a little engineering help, multiple consumers, real product code.</li>
+            <li><strong>Watch out:</strong> this is the one you hand to a developer to set up once. After that it's hands-off.</li>
+          </ul>
+          <span class="filename">style-dictionary.config.js</span>
+<pre><code><span class="k">export default</span> {
+  source: [<span class="s">"tokens/**/*.json"</span>],        <span class="c">// synced from Figma</span>
+  platforms: {
+    css: {
+      transformGroup: <span class="s">"css"</span>,
+      buildPath: <span class="s">"dist/"</span>,
+      files: [{ destination: <span class="s">"tokens.css"</span>, format: <span class="s">"css/variables"</span> }]
+    }
+  }
+};</code></pre>
+          <span class="filename">.github/workflows/build-tokens.yml</span>
+<pre><code><span class="k">on:</span>
+  push: { paths: [<span class="s">"tokens/**"</span>] }
+<span class="k">jobs:</span>
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx style-dictionary build
+      - run: git commit -am <span class="s">"build tokens"</span> &amp;&amp; git push</code></pre>
+        </div>
+      </div>
+
+      <!-- PICK TIER -->
+      <h3 id="pick-tier">Pick your tier</h3>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>If you…</th><th>Start with</th></tr></thead>
+        <tbody>
+          <tr><td>Work solo, no repo, tokens change rarely</td><td><span class="badge b1">Tier 1</span> Manual</td></tr>
+          <tr><td>Want one source of truth + history, OK with GitHub basics</td><td><span class="badge b2">Tier 2</span> Tokens Studio sync</td></tr>
+          <tr><td>Have dev support and want zero-touch distribution to code</td><td><span class="badge b3">Tier 3</span> CI/CD</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="call good">
+        <span class="lbl">Honest recommendation</span>
+        Start at Tier 1 today, it gets you 80% of the value in an afternoon. Move to Tier 2 the moment "did I re-export?" becomes a real question. Only reach Tier 3 when product code actually consumes the tokens.
+      </div>
+      <div class="godeeper">
+        <span class="gd-lbl">Go deeper ↗</span>
+        <ul>
+          <li><a href="https://docs.tokens.studio/token-storage/remote/sync-git-github" target="_blank" rel="noopener">Tokens Studio: GitHub sync ↗</a> <span class="gd-d">Set up the two-way sync (Tier 2).</span></li>
+          <li><a href="https://www.replay.build/blog/the-ultimate-guide-to-syncing-design-tokens-figma-to-github-automation" target="_blank" rel="noopener">Syncing tokens: Figma → GitHub ↗</a> <span class="gd-d">Replay. End-to-end automation, start to finish.</span></li>
+          <li><a href="https://styledictionary.com/" target="_blank" rel="noopener">Style Dictionary ↗</a> <span class="gd-d">Build + distribute tokens in CI (Tier 3).</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <hr class="soft" />
+
+    <!-- ============ PART C ============ -->
+    <section id="part-c">
+      <span class="part-tag">Part C</span>
+      <h2 style="margin-top:2px">Reference</h2>
+
+      <!-- TOOLS -->
+      <h3 id="tools">Tools table</h3>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Tool</th><th>Use it for</th><th>Cost</th><th>Designer-friendly</th></tr></thead>
+        <tbody>
+          <tr><td>Figma native DTCG export</td><td>Variables → DTCG JSON</td><td>Free (in Figma)</td><td>High</td></tr>
+          <tr><td><a href="https://tokens.studio/" target="_blank" rel="noopener">Tokens Studio</a></td><td>Token management + two-way GitHub sync</td><td>Free + Pro</td><td>Medium</td></tr>
+          <tr><td><a href="https://www.figma.com/community/plugin/1560757977662930693/token-press-dtcg-style-dictionary-exporter" target="_blank" rel="noopener">Token Press</a> / <a href="https://www.figma.com/community/plugin/1590704268871516927/design-token-exporter" target="_blank" rel="noopener">Design Token Exporter</a> / <a href="https://www.figma.com/community/plugin/1602387835479491374/dtcg-design-token-manager" target="_blank" rel="noopener">DTCG Token Manager</a></td><td>Export Variables or Styles → DTCG</td><td>Free</td><td>High</td></tr>
+          <tr><td><a href="https://styledictionary.com/" target="_blank" rel="noopener">Style Dictionary</a></td><td>Transform DTCG → CSS / iOS / Android</td><td>Free (dev tool)</td><td>Low</td></tr>
+          <tr><td><a href="https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server" target="_blank" rel="noopener">Figma Dev Mode MCP server (official)</a></td><td>Live design context to AI editors</td><td>Paid (Figma seat)</td><td>Medium</td></tr>
+          <tr><td><a href="https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect" target="_blank" rel="noopener">Code Connect (Figma)</a></td><td>Map components to real code; feeds the MCP</td><td>Free w/ Figma</td><td>Medium</td></tr>
+          <tr><td>figma-console MCP</td><td>Conversationally extract / audit / doc with Claude</td><td>Varies</td><td>Medium</td></tr>
+          <tr><td><a href="https://www.figma.com/community/plugin/1521241390290871981/figmalint" target="_blank" rel="noopener">FigmaLint (Southleft)</a></td><td>Audit + clean the Figma source; draft component docs</td><td>Free + your AI key</td><td>High</td></tr>
+          <tr><td><a href="https://www.figma.com/community/plugin/801195587640428208/design-lint" target="_blank" rel="noopener">Design Lint</a></td><td>Audit missing styles / hardcoded values (no API)</td><td>Free</td><td>High</td></tr>
+          <tr><td><a href="https://llmstxt.org/" target="_blank" rel="noopener"><code>llms.txt</code> / <code>llms-full.txt</code></a></td><td>AI-readable doc index, shareable</td><td>Free (convention)</td><td>High</td></tr>
+          <tr><td><a href="https://github.com/google-labs-code/design.md" target="_blank" rel="noopener"><code>DESIGN.md</code> (Google Labs)</a></td><td>One-file tokens + rationale spec handed to a coding agent</td><td>Free (open spec)</td><td>High</td></tr>
+          <tr><td><a href="https://github.com/features/actions" target="_blank" rel="noopener">GitHub Actions</a></td><td>Automate token build + distribution (Tier 3)</td><td>Free tier</td><td>Low</td></tr>
+          <tr><td><a href="https://lovable.dev/" target="_blank" rel="noopener">Lovable</a> / <a href="https://cursor.com/" target="_blank" rel="noopener">Cursor</a> / <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a></td><td>Consume the AI-ready system to build UI</td><td>Paid</td><td>High</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <!-- QUICKSTART -->
+      <h3 id="quickstart">Quick-start checklist <span id="qs-progress"></span> <button class="reset-progress" type="button" id="qs-reset">reset</button></h3>
+      <p>The whole guide compressed. An afternoon if your Figma is on Variables.</p>
+      <ul class="checklist" id="qs-list">
+        <li data-task="t1">Identify your lane (Variables / Styles / unstructured)</li>
+        <li data-task="t2">Export tokens to DTCG <code>tokens.json</code></li>
+        <li data-task="t3">Restructure into primitive → semantic → component tiers</li>
+        <li data-task="t4">Write <code>components/*.md</code> with the 8-section template</li>
+        <li data-task="t5">Put specs into Figma description fields too (so they stay coupled)</li>
+        <li data-task="t6">Build <code>components-index.md</code></li>
+        <li data-task="t7">Write the instruction file for your tool (CLAUDE.md / Lovable KB / llms.txt)</li>
+        <li data-task="t8">Run the test prompt + token audit</li>
+        <li data-task="t9">Pick a sync tier and set a cadence or automation</li>
+        <li data-task="t10">Share it so other designers can reuse it</li>
+      </ul>
+
+      <!-- TROUBLESHOOTING -->
+      <h3 id="troubleshoot">Troubleshooting</h3>
+      <p>The five things that actually go wrong, and the fix.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>AI still hardcodes colors / px</td><td>The instruction file isn't discoverable or strong enough. Put it at the project root, name the files explicitly, and add a hard "never hardcode, tokens only" rule.</td></tr>
+          <tr><td>Exported tokens are flat and ugly</td><td>Rename in Figma first, then restructure into <a href="#step3">tiers</a> (primitive → semantic → component). Don't ship the raw export.</td></tr>
+          <tr><td>Aliases like <code>{color.brand.600}</code> don't resolve</td><td>The consuming tool must support DTCG references. If it doesn't, export a flattened version with resolved values.</td></tr>
+          <tr><td>Too many tokens, it's overwhelming</td><td>Start with the ~20 you actually use. Grow the set later; you don't need everything on day one.</td></tr>
+          <tr><td>AI invents components that don't exist</td><td>Add <code>components-index.md</code> and a "library-first, reuse before inventing" rule. Give it a smaller scope per prompt.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <!-- GLOSSARY -->
+      <h3 id="glossary">Glossary</h3>
+      <div class="table-scroll">
+      <table>
+        <tbody>
+          <tr><td><a href="https://www.designtokens.org/" target="_blank" rel="noopener"><strong>DTCG</strong></a></td><td>W3C Design Tokens Community Group format. The standard JSON shape for tokens. Now stable; Figma exports it natively.</td></tr>
+          <tr><td><strong>Token tiers</strong></td><td>Primitive (raw value) → Semantic (named decision) → Component (one component's knob). Reference the named ones, never the raw.</td></tr>
+          <tr><td><strong>Declared vs Designed</strong></td><td>Declared = explicit text the AI parses. Designed = visual frames it has to interpret. Declared is cheaper and correct.</td></tr>
+          <tr><td><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener"><strong>MCP</strong></a></td><td>Model Context Protocol. Lets an AI tool pull live structured context (e.g. Figma tokens/components) instead of a static file.</td></tr>
+          <tr><td><a href="https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect" target="_blank" rel="noopener"><strong>Code Connect</strong></a></td><td>Figma feature that links a component to its real code snippet, and feeds that into the Figma MCP server.</td></tr>
+          <tr><td><a href="https://styledictionary.com/" target="_blank" rel="noopener"><strong>Style Dictionary</strong></a></td><td>Build tool that transforms DTCG tokens into platform formats (CSS, iOS, Android). The engine behind Tier 3.</td></tr>
+          <tr><td><a href="https://llmstxt.org/" target="_blank" rel="noopener"><strong>llms.txt</strong></a></td><td>A Markdown index file that tells AI where your docs/tokens/components are, in a token-efficient way.</td></tr>
+          <tr><td><strong>Drift</strong></td><td>When AI output slowly diverges from your system across sessions. Tokens + specs + audit prevent it.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <!-- SOURCES -->
+      <h3 id="sources">Sources</h3>
+      <h4>Reference reading</h4>
+      <ul class="tight">
+        <li><a href="https://hvpandya.com/llm-design-systems">hvpandya — Making design systems LLM-readable</a> (the 4-layer model, token indirection, audit)</li>
+        <li><a href="https://www.atlassian.com/blog/ai-at-work/teaching-ai-to-speak-our-design-language">Atlassian — Teaching AI to speak our design language</a> (structured content, measured gains)</li>
+        <li><a href="https://www.dive.club/deep-dives/atlassian">Dive Club — Atlassian deep dive</a></li>
+        <li><a href="https://atlassian.design/llms.txt">Atlassian Design System — llms.txt</a> (real-world split llms.txt + ADS MCP server + agent skill, the at-scale reference)</li>
+        <li><a href="https://southleft.substack.com/p/designed-vs-declared-how-to-document">Southleft — Designed vs Declared</a></li>
+        <li><a href="https://southleft.com/insights/design-systems/context-based-design-systems-revisited/">Southleft — Context-based design systems revisited</a></li>
+        <li><a href="https://southleft.com/insights/design-systems/designers-youre-not-at-the-kids-table-anymore/">Southleft — Designers, you're not at the kids' table anymore</a></li>
+        <li><a href="https://uxdesign.cc/how-to-make-claude-code-follow-your-design-system-in-figma-559618cffaa9">UX Collective — Make Claude Code follow your Figma design system</a></li>
+        <li><a href="https://github.com/senlindesign/claude2figma">GitHub — senlindesign/claude2figma</a> (preflight token map + component registry, library-first)</li>
+        <li><a href="https://layers.jamiemill.com/">Layers — AI skills for product design decisions</a></li>
+        <li><a href="https://www.youtube.com/watch?v=CqMZTg7L-wE">YouTube — CqMZTg7L-wE</a></li>
+        <li><a href="https://www.smashingmagazine.com/2026/06/how-make-design-system-ai-ready/">Smashing Magazine — How to make a design system AI-ready</a></li>
+        <li><a href="https://www.coinbase.com/blog/automating-figma-to-code-at-coinbase">Coinbase — Automating Figma-to-code</a> (reference implementation + rules doc + prompt templates, at scale)</li>
+      </ul>
+      <h4>Tooling (2026)</h4>
+      <ul class="tight">
+        <li><a href="https://www.figma.com/blog/design-systems-ai-mcp/">Figma — Design systems and AI: why MCP servers are the unlock</a></li>
+        <li><a href="https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server">Figma — Guide to the Figma MCP server</a> · <a href="https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect">Code Connect</a></li>
+        <li><a href="https://tokens.studio/">Tokens Studio</a> · <a href="https://docs.tokens.studio/token-storage/remote/sync-git-github">GitHub sync docs</a></li>
+        <li><a href="https://docs.lovable.dev/features/design-systems">Lovable — Design systems</a></li>
+        <li><a href="https://nordhealth.design/ai/llms-txt/">Nord Design System — llms.txt</a> · <a href="https://design.cms.gov/using-ai/llms-txt/">CMS Design System — llms.txt</a></li>
+        <li><a href="https://blog.logrocket.com/ux-design/design-to-code-with-figma-mcp/">LogRocket — Structure Figma files for MCP</a></li>
+        <li><a href="https://github.com/google-labs-code/design.md">Google Labs — DESIGN.md spec</a> (open source, Apache 2.0, published Apr 2026) · <a href="https://designmd.app/">designmd.app gallery</a> · <a href="https://betterstack.com/community/guides/ai/design-md-ai/">Better Stack — DESIGN.md guide</a></li>
+        <li><a href="https://www.figma.com/community/plugin/1521241390290871981/figmalint">FigmaLint — Figma plugin</a> (Southleft) · <a href="https://github.com/southleft/figmalint">GitHub</a> · <a href="https://southleft.com/insights/design-systems/designing-for-developers-introducing-figmalint/">intro post</a></li>
+        <li><a href="https://www.figma.com/blog/design-context-everywhere-you-build/">Figma — Design context, everywhere you build</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Built for Visma Product Discovery designers. Convert once, share widely. Questions or improvements → loop in the team.</p>
+      <p><a href="#top">↑ Back to top</a></p>
+    </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+  // active TOC highlight on scroll — progressive enhancement, page works without it
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+    var map = {};
+    links.forEach(function(l){ var id=l.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) map[id]=l; });
+    var ids = Object.keys(map);
+    function onScroll(){
+      var pos = window.scrollY + 120, current = null;
+      ids.forEach(function(id){ var el=document.getElementById(id); if(el && el.offsetTop <= pos) current=id; });
+      links.forEach(function(l){ l.classList.remove('active'); });
+      if(current && map[current]) map[current].classList.add('active');
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  })();
+
+  // progress: step checkboxes <-> quick-start checklist, persisted locally
+  (function(){
+    var KEY='figma-ds-playbook-progress-v1';
+    var STEP_TASKS={step1:['t1'],step2:['t2'],step3:['t3'],step4:['t4','t5','t6'],step5:['t7'],step6:['t8'],sync:['t9']};
+    var ALL=['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10'];
+    var state={};
+    try{ state=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ state={}; }
+    function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+    var qsItems=[].slice.call(document.querySelectorAll('#qs-list li[data-task]'));
+    var stepChecks=[].slice.call(document.querySelectorAll('.step-check[data-step]'));
+    function stepDone(id){ return (STEP_TASKS[id]||[]).every(function(t){return !!state[t];}); }
+    function render(){
+      qsItems.forEach(function(li){ li.classList.toggle('done', !!state[li.getAttribute('data-task')]); });
+      stepChecks.forEach(function(cb){
+        var id=cb.getAttribute('data-step'), done=stepDone(id);
+        cb.checked=done;
+        var box=cb.closest('.step')||document.getElementById('part-b');
+        if(box) box.classList.toggle('completed', done);
+        var lbl=cb.parentNode.querySelector('.st-label'); if(lbl) lbl.textContent=done?'Done':'Mark done';
+      });
+      var done=ALL.filter(function(t){return !!state[t];}).length;
+      var p=document.getElementById('qs-progress'); if(p) p.textContent=done+'/'+ALL.length+' done';
+    }
+    qsItems.forEach(function(li){ li.addEventListener('click',function(){ var t=li.getAttribute('data-task'); state[t]=!state[t]; save(); render(); }); });
+    stepChecks.forEach(function(cb){ cb.addEventListener('change',function(){ var id=cb.getAttribute('data-step'), v=cb.checked; (STEP_TASKS[id]||[]).forEach(function(t){ state[t]=v; }); save(); render(); }); });
+    var reset=document.getElementById('qs-reset'); if(reset) reset.addEventListener('click',function(){ state={}; save(); render(); });
+    render();
+  })();
+</script>
+</body>
+</html>
